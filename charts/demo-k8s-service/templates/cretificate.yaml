@@ -1,0 +1,26 @@
+{{- if .Values.certmanager.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "demo-k8s-service.fullname" . }}
+  labels:
+    {{- include "demo-k8s-service.labels" . | nindent 4 }}
+spec:
+  secretName: {{ include "demo-k8s-service.certSecretName" . }}
+  {{- with .Values.certmanager.certificate.duration }}
+  duration: {{ . }}
+  {{- end }}
+  {{- with .Values.certmanager.certificate.renewBefore }}
+  renewBefore: {{ . }}
+  {{- end }}
+  {{- with .Values.certmanager.certificate.privateKey }}
+  privateKey: {{ . | toJson }}
+  {{- end }}
+  usages:
+    - server auth
+  dnsNames:
+  - {{ include "demo-k8s-service.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  {{- with  .Values.certmanager.certificate.issuerRef }}
+  issuerRef: {{ . | toJson }}
+  {{- end }}
+{{- end }}

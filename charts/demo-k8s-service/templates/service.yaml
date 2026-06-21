@@ -8,8 +8,8 @@ spec:
   type: {{ .Values.service.type }}
   ports:
     - port: {{ .Values.service.port }}
-      targetPort: http
+      targetPort: {{ include "demo-k8s-service.protocol" . }}
       protocol: TCP
-      name: http
+      name: {{ include "demo-k8s-service.protocol" . }}
   selector:
     {{- include "demo-k8s-service.selectorLabels" . | nindent 4 }}

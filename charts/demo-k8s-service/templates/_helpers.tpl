@@ -49,3 +49,39 @@ Selector labels
 app.kubernetes.io/name: {{ include "demo-k8s-service.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{- define "demo-k8s-service.certSecretName" -}}
+{{- printf "%s-certificate" (include "demo-k8s-service.fullname" .)}}
+{{- end }}
+
+{{/* Volumes and volume mounts */}}
+
+{{- define "demo-k8s-service.volumes" -}}
+{{- if .Values.certmanager.enabled }}
+- name: tls-certs
+  secret:
+    secretName: {{ include "demo-k8s-service.certSecretName" . }}
+{{- end }}
+{{- with .Values.volumes }}
+{{- toYaml . }}
+{{- end }}
+{{- end }}
+
+{{- define "demo-k8s-service.volumeMounts" -}}
+{{- if .Values.certmanager.enabled }}
+- name: tls-certs
+  mountPath: /etc/tls
+  readOnly: true
+{{- end }}
+{{- with .Values.volumeMounts }}
+{{- toYaml . }}
+{{- end }}
+{{- end }}
+
+{{- define "demo-k8s-service.protocol" -}}
+{{- if .Values.certmanager.enabled -}}
+https
+{{- else -}}
+http
+{{- end }}
+{{- end }}
