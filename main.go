@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -41,13 +42,17 @@ func mainErr() error {
 	root := router.New()
 
 	probes := root.New("/-/")
-	probes.Use(httputil.LoggingMiddleware(true))
+	probes.Use(httputil.LoggingMiddleware(httputil.LoggingOptions{
+		LogLevel: slog.LevelWarn,
+	}))
 
 	apiRouter := root.New("")
-	apiRouter.Use(httputil.LoggingMiddleware(false))
+	apiRouter.Use(httputil.LoggingMiddleware(httputil.LoggingOptions{}))
 
 	remainder := root.New("") // mainly to catch 404s
-	remainder.Use(httputil.LoggingMiddleware(true))
+	remainder.Use(httputil.LoggingMiddleware(httputil.LoggingOptions{
+		LogLevel: slog.LevelError,
+	}))
 	remainder.HandleFunc("/", http.NotFound)
 
 	// application routes go here

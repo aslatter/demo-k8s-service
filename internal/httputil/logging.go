@@ -6,7 +6,11 @@ import (
 	"time"
 )
 
-func LoggingMiddleware(onlyErrors bool) func(http.Handler) http.Handler {
+type LoggingOptions struct {
+	LogLevel slog.Level
+}
+
+func LoggingMiddleware(opts LoggingOptions) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
@@ -15,19 +19,17 @@ func LoggingMiddleware(onlyErrors bool) func(http.Handler) http.Handler {
 			startTime := time.Now()
 
 			logLevel := slog.LevelInfo
-			if onlyErrors {
-				logLevel = slog.LevelDebug
-			}
-
 			header := r.Header
 
-			slog.LogAttrs(ctx, logLevel, "request",
-				slog.String("method", r.Method),
-				slog.String("route", r.Pattern),
-				slog.String("path", r.RequestURI),
-				slog.String("content-length", header.Get("content-length")),
-				slog.String("content-type", header.Get("content-type")),
-			)
+			if logLevel >= opts.LogLevel {
+				slog.LogAttrs(ctx, logLevel, "request",
+					slog.String("method", r.Method),
+					slog.String("route", r.Pattern),
+					slog.String("path", r.RequestURI),
+					slog.String("content-length", header.Get("content-length")),
+					slog.String("content-type", header.Get("content-type")),
+				)
+			}
 
 			recorder := &recordingResponseWriter{w: w}
 
@@ -46,15 +48,17 @@ func LoggingMiddleware(onlyErrors bool) func(http.Handler) http.Handler {
 					logLevel = slog.LevelWarn
 				}
 
-				slog.LogAttrs(ctx, logLevel, "response",
-					slog.String("method", r.Method),
-					slog.String("route", r.Pattern),
-					slog.String("path", r.RequestURI),
-					slog.Int("status", recorder.sc),
-					slog.Bool("didAbort", didAbort),
-					slog.Duration("duration", time.Since(startTime)),
-					slog.Int64("wrote", recorder.wrote),
-				)
+				if logLevel >= opts.LogLevel {
+					slog.LogAttrs(ctx, logLevel, "response",
+						slog.String("method", r.Method),
+						slog.String("route", r.Pattern),
+						slog.String("path", r.RequestURI),
+						slog.Int("status", recorder.sc),
+						slog.Bool("didAbort", didAbort),
+						slog.Duration("duration", time.Since(startTime)),
+						slog.Int64("wrote", recorder.wrote),
+					)
+				}
 			}()
 
 			h.ServeHTTP(recorder, r)
