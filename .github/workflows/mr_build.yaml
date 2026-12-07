@@ -24,7 +24,7 @@ jobs:
       - uses: ko-build/setup-ko@v0.10
         with:
           # https://github.com/ko-build/ko
-          version: "v0.18.1"
+          version: "v0.19.1"
       - name: Build
         run: |
           ko build ./ \
