@@ -58,6 +58,7 @@ func mainErr() error {
 	// application routes go here
 	apiRouter.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
 		// ok
+		fmt.Fprintln(w, "okay?")
 	})
 
 	probes.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) {
