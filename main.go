@@ -63,7 +63,7 @@ func mainErr() error {
 	probes.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) {
 		// ok
 	})
-	probes.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+	probes.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		// ok
 	})
 
