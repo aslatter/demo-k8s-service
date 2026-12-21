@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "demo-k8s-service.fullname" . }}
+  labels:
+    {{- include "demo-k8s-service.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ include "demo-k8s-service.protocol" . }}
+      protocol: TCP
+      name: {{ include "demo-k8s-service.protocol" . }}
+  selector:
+    {{- include "demo-k8s-service.selectorLabels" . | nindent 4 }}

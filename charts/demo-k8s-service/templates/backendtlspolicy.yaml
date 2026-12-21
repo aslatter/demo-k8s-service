@@ -1,0 +1,24 @@
+{{- if and .Values.certmanager.enabled .Values.httpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: {{ include "demo-k8s-service.fullname" . }}
+  labels:
+    {{- include "demo-k8s-service.labels" . | nindent 4 }}
+  {{- with .Values.backendTLSPolicy.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: {{ include "demo-k8s-service.fullname" . }}
+      sectionName: https
+  validation:
+    caCertificateRefs:
+      - name: {{ include "demo-k8s-service.certSecretName" . }}
+        kind: Secret
+        group: ""
+    hostname: {{ include "demo-k8s-service.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+{{- end }}
