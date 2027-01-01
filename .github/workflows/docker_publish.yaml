@@ -22,7 +22,7 @@ jobs:
         with:
           go-version: 'stable'
           check-latest: true
-      - uses: aws-actions/configure-aws-credentials@v6.3.0
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           aws-region: ${{ env.AWS_REGION }}
           role-to-assume: ${{ secrets.ECR_IAM_ROLE }}
